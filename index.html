@@ -85,6 +85,31 @@ kbd{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);borde
 .bigstars{font-size:46px;color:#ffd166;letter-spacing:8px;text-shadow:0 0 24px rgba(255,209,102,.6)}
 .score{font-size:19px;font-weight:800;color:#cfe4ff;line-height:1.7}
 @media (max-width:640px){.panel{padding:20px 18px}.tbtn{width:58px;height:58px}.tbtn.big{width:68px;height:68px}.chip{font-size:12.5px;padding:5px 10px}}
+
+/* ===== clean UI / bigger screen ===== */
+html,body{height:100dvh}
+#wrap{height:100dvh}
+#stage{flex:1 1 auto;width:100%}
+canvas{border-radius:10px}
+footer{position:absolute;left:0;right:0;bottom:2px;padding:2px 8px;font-size:10px;opacity:.75;pointer-events:none;z-index:5}
+.panel{padding:20px 22px;border-radius:22px;background:linear-gradient(160deg,rgba(22,28,64,.82),rgba(8,10,26,.86))}
+.btn{padding:14px 24px;min-height:50px;font-size:16px;margin:4px}
+.btnrow{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
+.langbar{display:flex;justify-content:center;gap:6px;margin:10px 0 4px}
+.langbtn{padding:10px 18px;min-height:44px;border-radius:999px;border:1px solid rgba(170,200,255,.4);background:rgba(255,255,255,.07);color:#dbe7ff;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.langbtn.on{background:linear-gradient(135deg,#3b6cff,#7a3cff);color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(70,90,255,.45)}
+#lvlHud,#scoreHud,#timeHud{display:none!important}
+#hud{top:calc(8px + env(safe-area-inset-top));width:min(98%,1100px)}
+.chip{font-size:15px;padding:7px 14px}
+.iconbtn{width:44px;height:44px;font-size:18px}
+#touch{padding:0 10px calc(26px + env(safe-area-inset-bottom))}
+.tbtn{width:62px;height:62px;background:rgba(20,28,64,.38);opacity:.92}
+.tbtn.big{width:74px;height:74px;background:rgba(255,65,96,.38)}
+.versus img{height:clamp(104px,22dvh,168px)}
+.story{font-size:14.5px;margin:8px 0 12px}
+#rotateHint{position:absolute;left:50%;bottom:calc(108px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:13;display:none;background:rgba(12,16,40,.72);border:1px solid rgba(160,190,255,.35);border-radius:999px;padding:7px 16px;font-weight:800;font-size:13px;pointer-events:none;white-space:nowrap}
+@media (orientation:portrait) and (max-width:700px){#rotateHint.playing{display:block}}
+@media (max-width:640px){.panel{padding:16px 14px}h1{font-size:clamp(34px,11vw,52px)}.btn{padding:13px 18px;font-size:15px}}
 </style>
 </head>
 <body>
@@ -96,66 +121,65 @@ kbd{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);borde
   <div style="display:flex;gap:8px"><span class="chip" id="hearts">♥♥♥♥♥</span><span class="chip" id="teaHud">☕ 0/5</span></div>
   <span class="chip" id="lvlHud">Level 1</span>
   <div style="display:flex;gap:8px;align-items:center"><span class="chip" id="scoreHud">⭐ 0</span><span class="chip" id="timeHud">⏱ 0:00</span>
-  <button class="iconbtn" id="muteBtn" title="Sound">🔊</button><button class="iconbtn" id="pauseBtn" title="Pause">⏸</button></div>
+  <button class="iconbtn" id="fsBtn" title="Fullscreen">⛶</button><button class="iconbtn" id="muteBtn" title="Sound">🔊</button><button class="iconbtn" id="pauseBtn" title="Pause">⏸</button></div>
 </div>
 <div id="bossbar"><div class="name">⏰ SOMOY CHOR ⏰</div><div class="track"><div id="bossfill"></div></div></div>
-<div id="toast"></div>
-<div id="bossSplash"><img id="splashVillain" alt="Somoy Chor"><div class="bt">SOMOY CHOR</div><div class="bs">⏰ SOMOY-ER CHOR · NIJER BHOY ⏰</div></div>
+<div id="toast"></div><div id="rotateHint"></div>
+<div id="bossSplash"><img id="splashVillain" alt="Somoy Chor"><div class="bt">SOMOY CHOR</div><div class="bs" id="splashSub">⏰ SOMOY-ER CHOR · NIJER BHOY ⏰</div></div>
 
 <div class="screen on" id="menu"><div class="panel">
-  <div class="sub">Part 2 · Ulto Somoy</div>
+  <div class="sub" id="menuSub">Part 2 · Ulto Somoy</div>
   <h1>PARAM<br>BILAMBKARI</h1>
   <div class="versus"><img class="heroimg" id="menuHero" alt="Param"><div class="vs">⏰<br>VS</div><img class="vilimg" id="menuVillain" alt="Somoy Chor"></div>
-  <p class="story">Ekdin sokale cha thanda theke <b>gorom</b> hote shuru korlo. Manush pichon dike hatchhe. Ghori ulto ghurchhe.<br>
-  <b>Somoy Chor</b> somoy ultiye diyeche — jate hero kokhono boro-i na hoy.<br>
-  Cha collect koro ☕ · Chhoto hero-ke bachao · Nijer bhoy-ke harao.</p>
-  <button class="btn red" id="playBtn">▶ Khela Shuru</button><br>
-  <button class="btn" id="levelsBtn">🗺 Level Select</button>
-  <button class="btn ghost" id="howBtn">🎮 Kivabe Khelbo</button>
-  <button class="btn ghost" id="menuMute">🔊 Sound</button>
-  <button class="btn ghost" id="menuVib">📳 Vibration</button>
-  <p class="story" style="font-size:12.5px;margin-bottom:0">Written &amp; Designed by <b>Srijon Ghosh</b></p>
+  <p class="story" id="menuStory"></p>
+  <div class="langbar" data-langbar></div>
+  <button class="btn red" id="playBtn">▶</button>
+  <div class="btnrow">
+  <button class="btn" id="levelsBtn">🗺</button>
+  <button class="btn ghost" id="howBtn">🎮</button>
+  </div><div class="btnrow">
+  <button class="btn ghost" id="menuMute">🔊</button>
+  <button class="btn ghost" id="menuVoice">🗣</button>
+  <button class="btn ghost" id="menuVib">📳</button>
+  <button class="btn ghost" id="menuFs">⛶</button>
+  </div>
+  <p class="story" id="menuCredit" style="font-size:12.5px;margin-bottom:0"></p>
 </div></div>
 
 <div class="screen" id="how"><div class="panel">
-  <h2>Kivabe Khelbo</h2>
-  <div class="keys">
-  🏃 <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> — Dourao<br>
-  🦘 <kbd>↑</kbd> / <kbd>W</kbd> / <kbd>Space</kbd> — Jump, abar chaple <b>Double Jump</b><br>
-  ⚡ <kbd>J</kbd> / <kbd>X</kbd> — Time-Blast (somoy-er guli)<br>
-  💨 <kbd>K</kbd> / <kbd>Shift</kbd> — Dash<br>
-  📱 Phone-e screen-er button gulo use koro<br>
-  ☕ Cha collect koro, 👤 chhaya-bhoy gulo-ke blast ba mathay laf diye harao<br>
-  🚩 Checkpoint-e pouchale sekhan thekei abar shuru hobe<br>
-  ⏸ <kbd>P</kbd> / <kbd>Esc</kbd> — Pause
-  </div>
-  <button class="btn" data-back>← Fire Jao</button>
+  <h2 id="howTitle"></h2>
+  <div class="keys" id="howKeys"></div>
+  <button class="btn" data-back data-i18n="back">←</button>
 </div></div>
 
 <div class="screen" id="levels"><div class="panel">
-  <h2>Level Select</h2>
+  <h2 id="levelsTitle"></h2>
   <div class="lvlgrid" id="lvlGrid"></div>
-  <button class="btn ghost" data-back>← Menu</button>
+  <button class="btn ghost" data-back data-i18n="menu">←</button>
 </div></div>
 
 <div class="screen" id="cutscene"><div class="panel" id="dialogue">
   <img id="portrait" alt="">
-  <div style="flex:1;min-width:0"><div id="speaker">PARAM</div><div id="dtext"></div><div id="dhint">Tap / Space ▸</div></div>
+  <div style="flex:1;min-width:0"><div id="speaker">PARAM</div><div id="dtext"></div><div id="dhint"></div></div>
 </div></div>
 
 <div class="screen" id="pause"><div class="panel">
-  <h2>⏸ Pause</h2><p class="story">Somoy theme ache... ek cup cha kheye nao ☕</p>
-  <button class="btn red" id="resumeBtn">▶ Abar Khelo</button><br>
-  <button class="btn" id="restartBtn">↻ Level Restart</button>
-  <button class="btn ghost" id="pauseVib">📳 Vibration</button>
-  <button class="btn ghost" id="quitBtn">🏠 Menu</button>
+  <h2 id="pauseTitle"></h2><p class="story" id="pauseStory"></p><div class="langbar" data-langbar></div>
+  <button class="btn red" id="resumeBtn">▶</button>
+  <div class="btnrow">
+  <button class="btn" id="restartBtn">↻</button>
+  <button class="btn ghost" id="pauseVoice">🗣</button>
+  <button class="btn ghost" id="pauseVib">📳</button>
+  <button class="btn ghost" id="pauseFs">⛶</button>
+  <button class="btn ghost" id="quitBtn">🏠</button>
+  </div>
 </div></div>
 
 <div class="screen" id="over"><div class="panel">
-  <h2 style="color:#ff8fa0">Somoy Shesh...</h2>
+  <h2 style="color:#ff8fa0" id="overTitle"></h2>
   <p class="story" id="overText">Kintu hero kokhono theme thake na.</p>
-  <button class="btn red" id="retryBtn">↻ Abar Chesta Koro</button>
-  <button class="btn ghost" id="overMenuBtn">🏠 Menu</button>
+  <button class="btn red" id="retryBtn">↻</button>
+  <button class="btn ghost" id="overMenuBtn">🏠</button>
 </div></div>
 
 <div class="screen" id="victory"><div class="panel">
@@ -164,9 +188,9 @@ kbd{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);borde
   <div class="endimgs" id="vicImgs"><img id="vicHero" alt="Param"><img id="vicVillain" alt="Somoy Chor"></div>
   <div class="bigstars" id="vicStars">★★★</div>
   <p class="score" id="vicScore"></p>
-  <button class="btn red" id="nextBtn">▶ Porer Level</button><br>
-  <button class="btn" id="replayBtn">↻ Abar Khelo</button>
-  <button class="btn ghost" id="vicMenuBtn">🏠 Menu</button>
+  <button class="btn red" id="nextBtn">▶</button><br>
+  <button class="btn" id="replayBtn">↻</button>
+  <button class="btn ghost" id="vicMenuBtn">🏠</button>
 </div></div>
 
 <div id="touch">
@@ -174,13 +198,14 @@ kbd{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);borde
   <div class="tgroup"><div class="tbtn" id="tDash">💨</div><div class="tbtn" id="tAtk">⚡</div><div class="tbtn big" id="tJump">JUMP</div></div>
 </div>
 </div>
-<footer>All copyright reserved to PARAM BILAMBKARI · Written &amp; Designed by Srijon Ghosh · Special thanks to Muse</footer>
+<footer id="footer">All copyright reserved to PARAM BILAMBKARI · Written &amp; Designed by Srijon Ghosh · Special thanks to Muse</footer>
 </div>
 <script>
 'use strict';
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
 const W=960,H=540;
-function fit(){const s=document.getElementById('stage');const r=s.getBoundingClientRect();const k=Math.min(r.width/W,r.height/H);cv.style.width=(W*k)+'px';cv.style.height=(H*k)+'px';}
+function fit(){const s=document.getElementById('stage');const r=s.getBoundingClientRect();const k=Math.min(r.width/W,r.height/H);cv.style.width=Math.floor(W*k)+'px';cv.style.height=Math.floor(H*k)+'px';}
+addEventListener('orientationchange',()=>setTimeout(fit,250));document.addEventListener('fullscreenchange',()=>setTimeout(fit,120));
 addEventListener('resize',fit);fit();
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -191,6 +216,121 @@ IMG.hero.src='data:image/webp;base64,UklGRg5hAABXRUJQVlA4WAoAAAAQAAAAAgEAjwEAQUx
 function applyArt(){$('menuHero').src=IMG.hero.src;$('menuVillain').src=IMG.villain.src;$('splashVillain').src=IMG.villain.src;
  $('vicHero').src=IMG.hero.src;$('vicVillain').src=IMG.villain.src;
  $('menu').style.backgroundImage='url('+IMG.poster.src+')';}
+
+/* ---------- i18n: Bengali / Hindi / English ---------- */
+save.lang=['bn','hi','en'].includes(save.lang)?save.lang:'bn';
+save.voice=save.voice!==false;
+const I18N={
+bn:{sub:'Part 2 · উল্টো সময়',story:'একদিন সকালে চা ঠান্ডা থেকে <b>গরম</b> হতে শুরু করল। মানুষ পিছন দিকে হাঁটছে। ঘড়ি উল্টো ঘুরছে।<br><b>সোময় চোর</b> সময় উল্টিয়ে দিয়েছে — যাতে হিরো কখনো বড়ই না হয়।<br>চা সংগ্রহ করো ☕ · ছোট হিরোকে বাঁচাও · নিজের ভয়কে হারাও।',
+play:'▶ খেলা শুরু',levels:'🗺 লেভেল',how:'🎮 কীভাবে খেলব',credit:'Written &amp; Designed by <b>Srijon Ghosh</b>',
+soundOn:'🔊 সাউন্ড চালু',soundOff:'🔇 সাউন্ড বন্ধ',vibOn:'📳 ভাইব্রেশন চালু',vibOff:'📴 ভাইব্রেশন বন্ধ',voiceOn:'🗣 ভয়েস চালু',voiceOff:'🔕 ভয়েস বন্ধ',fullscreen:'⛶ ফুলস্ক্রিন',
+howTitle:'কীভাবে খেলব',back:'← ফিরে যাও',menu:'← মেনু',levelsTitle:'লেভেল বেছে নাও',tapHint:'ট্যাপ / Space ▸',rotate:'📱 ফোন ঘোরালে স্ক্রিন বড় হবে',
+pause:'⏸ বিরতি',pauseStory:'সময় থেমে আছে... এক কাপ চা খেয়ে নাও ☕',resume:'▶ আবার খেলো',restart:'↻ লেভেল আবার',quit:'🏠 মেনু',
+overTitle:'সময় শেষ...',overDefault:'কিন্তু হিরো কখনো থেমে থাকে না।',retry:'↻ আবার চেষ্টা করো',
+vicComplete:'লেভেল শেষ',vicFinalSub:'সময় আবার সামনে চলছে ⏰',vicTitle:'দারুণ, প্যারাম! 🎉',vicFinalTitle:'দেরি হতে পারে। থেমে থাকা যাবে না। ☕',
+next:'▶ পরের লেভেল',nextFinal:'↻ আবার খেলো (লেভেল ১)',replay:'↻ আবার খেলো',score:'স্কোর',tea:'চা',memory:'স্মৃতি',time:'সময়',fell:'পড়েছ',times:'বার',
+level:'লেভেল',splashSub:'⏰ সময়ের চোর · নিজের ভয় ⏰',bossName:'⏰ সোময় চোর ⏰',
+checkpointBack:'🚩 চেকপয়েন্ট থেকে আবার! থেমে থাকা যাবে না!',gravWarn:'⚠️ মাধ্যাকর্ষণ উল্টিয়ে যাবে... সাবধান!',gravFlip:'🙃 মাধ্যাকর্ষণ উল্টো! ছাদে দাঁড়াও!',gravNormal:'🙂 মাধ্যাকর্ষণ আবার সোজা!',
+checkpoint:'🚩 চেকপয়েন্ট! এখান থেকেই আবার শুরু হবে।',teaHeal:'☕ চা খেয়ে প্রাণ ফিরল! ♥',teaGot:'☕ চা পেলে! ',memGot:'💛 স্মৃতি ফিরল! ',
+shadowDown:'👤 ছায়া-ভয় হারল! +150',teaAgain:'☕ আবার চা এসেছে!',needTea:'☕ আগে {n} কাপ চা সংগ্রহ করো! ',needMem:'💛 আগে সব স্মৃতি ফিরিয়ে আনো! ',
+caught:'⏰ সোময় চোর ধরে ফেলেছে!',reverse:'🙃 সোময় চোর কন্ট্রোল উল্টিয়ে দিয়েছে! বাম = ডান!',spawn:'👤 সোময় চোর ছায়া-ভয় পাঠিয়েছে!',teleport:'⏰ সোময় চোর টেলিপোর্ট করল!',
+phase:'🔥 সোময় চোর আরও রেগে গেছে! ফেজ {n}!',overBoss:'সোময় চোর বলছে: "দেখলে? দেরি করে ফেললে।" কিন্তু চা এখনো গরম...',
+controlReverse:'🙃 কন্ট্রোল উল্টো! ',gravCanvas:'⚠️ মাধ্যাকর্ষণ উল্টিয়ে যাবে ⚠️',childTea:'☕ চা খাবো!',childMem:'💛 স্মৃতি আনো...',portal:'⏰ পোর্টাল',villainLabel:'⏰ সোময় চোর',
+howKeys:'🏃 <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> — দৌড়াও<br>🦘 <kbd>↑</kbd> / <kbd>W</kbd> / <kbd>Space</kbd> — লাফ, আবার চাপলে <b>ডবল জাম্প</b><br>⚡ <kbd>J</kbd> / <kbd>X</kbd> — টাইম-ব্লাস্ট<br>💨 <kbd>K</kbd> / <kbd>Shift</kbd> — ড্যাশ<br>📱 ফোনে স্ক্রিনের বোতামগুলো ব্যবহার করো<br>☕ চা সংগ্রহ করো, 👤 ছায়া-ভয়দের ব্লাস্ট বা মাথায় লাফ দিয়ে হারাও<br>🚩 চেকপয়েন্টে পৌঁছালে সেখান থেকেই আবার শুরু হবে<br>⏸ <kbd>P</kbd> / <kbd>Esc</kbd> — বিরতি',
+speakers:{P:'প্যারাম',V:'সোময় চোর',C:'ছোট হিরো'},
+levelsMeta:[{t:'উল্টো সময়',d:'প্ল্যাটফর্ম উল্টো সরে। ৫ কাপ চা সংগ্রহ করো ☕'},{t:'সোময় চোর চেজ',d:'পিছনে সোময় চোর! থেমে থাকা যাবে না 🏃'},{t:'ক্লক টাওয়ার',d:'সোময় চোরের ভাঙা ঘড়ি। মাধ্যাকর্ষণ উল্টিয়ে যায়! 🗼'},{t:'ছোট হিরো',d:'সোময় চোর স্মৃতি চুরি করেছে। ফিরিয়ে আনো 💛'},{t:'ফাইনাল বস: সোময় চোর',d:'নিজের ভয়ের সঙ্গে শেষ লড়াই ⏰'}],
+taunts:['⏰ সোময় চোর: "দেরি করে ফেলবে, প্যারাম..."','⏰ সোময় চোর: "ঘড়ি আমার কথা শোনে।"','⏰ সোময় চোর: "বড় হতে ভয় লাগে না?"','⏰ সোময় চোর: "চা ঠান্ডা হয়ে যাবে..."','⏰ সোময় চোর: "থেমে যাও। আমিই সময়।"']},
+hi:{sub:'Part 2 · उल्टा समय',story:'एक सुबह चाय ठंडी से <b>गरम</b> होने लगी। लोग पीछे की ओर चल रहे हैं। घड़ी उल्टी घूम रही है।<br><b>सोमय चोर</b> ने समय उलट दिया है — ताकि हीरो कभी बड़ा ही न हो।<br>चाय इकट्ठा करो ☕ · छोटे हीरो को बचाओ · अपने डर को हराओ।',
+play:'▶ खेल शुरू करो',levels:'🗺 लेवल',how:'🎮 कैसे खेलें',credit:'Written &amp; Designed by <b>Srijon Ghosh</b>',
+soundOn:'🔊 साउंड चालू',soundOff:'🔇 साउंड बंद',vibOn:'📳 वाइब्रेशन चालू',vibOff:'📴 वाइब्रेशन बंद',voiceOn:'🗣 आवाज़ चालू',voiceOff:'🔕 आवाज़ बंद',fullscreen:'⛶ फुलस्क्रीन',
+howTitle:'कैसे खेलें',back:'← वापस जाओ',menu:'← मेनू',levelsTitle:'लेवल चुनो',tapHint:'टैप / Space ▸',rotate:'📱 फ़ोन घुमाओ, स्क्रीन बड़ी होगी',
+pause:'⏸ रुको',pauseStory:'समय रुका है... एक कप चाय पी लो ☕',resume:'▶ फिर खेलो',restart:'↻ लेवल फिर से',quit:'🏠 मेनू',
+overTitle:'समय ख़त्म...',overDefault:'लेकिन हीरो कभी रुकता नहीं।',retry:'↻ फिर कोशिश करो',
+vicComplete:'लेवल पूरा',vicFinalSub:'समय फिर आगे चल रहा है ⏰',vicTitle:'शाबाश, पैराम! 🎉',vicFinalTitle:'देर हो सकती है। रुकना नहीं है। ☕',
+next:'▶ अगला लेवल',nextFinal:'↻ फिर खेलो (लेवल १)',replay:'↻ फिर खेलो',score:'स्कोर',tea:'चाय',memory:'यादें',time:'समय',fell:'गिरे',times:'बार',
+level:'लेवल',splashSub:'⏰ समय का चोर · अपना डर ⏰',bossName:'⏰ सोमय चोर ⏰',
+checkpointBack:'🚩 चेकपॉइंट से फिर! रुकना नहीं है!',gravWarn:'⚠️ गुरुत्वाकर्षण उलट जाएगा... संभलो!',gravFlip:'🙃 गुरुत्वाकर्षण उल्टा! छत पर खड़े हो!',gravNormal:'🙂 गुरुत्वाकर्षण फिर सीधा!',
+checkpoint:'🚩 चेकपॉइंट! यहीं से फिर शुरू होगा।',teaHeal:'☕ चाय पीकर जान लौटी! ♥',teaGot:'☕ चाय मिली! ',memGot:'💛 याद लौटी! ',
+shadowDown:'👤 छाया-डर हारा! +150',teaAgain:'☕ फिर चाय आई है!',needTea:'☕ पहले {n} कप चाय इकट्ठा करो! ',needMem:'💛 पहले सारी यादें लौटाओ! ',
+caught:'⏰ सोमय चोर ने पकड़ लिया!',reverse:'🙃 सोमय चोर ने कंट्रोल उलट दिया! बायाँ = दायाँ!',spawn:'👤 सोमय चोर ने छाया-डर भेजा!',teleport:'⏰ सोमय चोर टेलीपोर्ट हुआ!',
+phase:'🔥 सोमय चोर और ग़ुस्सा है! फेज़ {n}!',overBoss:'सोमय चोर कहता है: "देखा? देर कर दी।" लेकिन चाय अभी गरम है...',
+controlReverse:'🙃 कंट्रोल उल्टा! ',gravCanvas:'⚠️ गुरुत्वाकर्षण उलट जाएगा ⚠️',childTea:'☕ चाय पियूँगा!',childMem:'💛 यादें लाओ...',portal:'⏰ पोर्टल',villainLabel:'⏰ सोमय चोर',
+howKeys:'🏃 <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> — दौड़ो<br>🦘 <kbd>↑</kbd> / <kbd>W</kbd> / <kbd>Space</kbd> — कूदो, फिर दबाओ तो <b>डबल जंप</b><br>⚡ <kbd>J</kbd> / <kbd>X</kbd> — टाइम-ब्लास्ट<br>💨 <kbd>K</kbd> / <kbd>Shift</kbd> — डैश<br>📱 फ़ोन पर स्क्रीन के बटन इस्तेमाल करो<br>☕ चाय इकट्ठा करो, 👤 छाया-डर को ब्लास्ट या सिर पर कूदकर हराओ<br>🚩 चेकपॉइंट पर पहुँचो तो वहीं से फिर शुरू होगा<br>⏸ <kbd>P</kbd> / <kbd>Esc</kbd> — रुको',
+speakers:{P:'पैराम',V:'सोमय चोर',C:'छोटा हीरो'},
+levelsMeta:[{t:'उल्टा समय',d:'प्लेटफ़ॉर्म उल्टे सरकते हैं। ५ कप चाय इकट्ठा करो ☕'},{t:'सोमय चोर चेज़',d:'पीछे सोमय चोर है! रुकना नहीं है 🏃'},{t:'क्लॉक टावर',d:'सोमय चोर की टूटी घड़ी। गुरुत्वाकर्षण उलट जाता है! 🗼'},{t:'छोटा हीरो',d:'सोमय चोर ने यादें चुराई हैं। लौटाओ 💛'},{t:'फाइनल बॉस: सोमय चोर',d:'अपने डर से आख़िरी लड़ाई ⏰'}],
+taunts:['⏰ सोमय चोर: "देर कर दोगे, पैराम..."','⏰ सोमय चोर: "घड़ी मेरी बात सुनती है।"','⏰ सोमय चोर: "बड़े होने से डर नहीं लगता?"','⏰ सोमय चोर: "चाय ठंडी हो जाएगी..."','⏰ सोमय चोर: "रुक जाओ। मैं ही समय हूँ।"']},
+en:{sub:'Part 2 · Reverse Time',story:'One morning, the tea started turning <b>hot</b> again. People walk backwards. The clock spins in reverse.<br><b>Somoy Chor</b> has reversed time — so the hero never grows up.<br>Collect tea ☕ · Save the little hero · Defeat your own fear.',
+play:'▶ Start Game',levels:'🗺 Levels',how:'🎮 How to Play',credit:'Written &amp; Designed by <b>Srijon Ghosh</b>',
+soundOn:'🔊 Sound On',soundOff:'🔇 Sound Off',vibOn:'📳 Vibration On',vibOff:'📴 Vibration Off',voiceOn:'🗣 Voice On',voiceOff:'🔕 Voice Off',fullscreen:'⛶ Fullscreen',
+howTitle:'How to Play',back:'← Back',menu:'← Menu',levelsTitle:'Choose a Level',tapHint:'Tap / Space ▸',rotate:'📱 Rotate phone for a bigger screen',
+pause:'⏸ Paused',pauseStory:'Time is frozen... have a cup of tea ☕',resume:'▶ Resume',restart:'↻ Restart Level',quit:'🏠 Menu',
+overTitle:'Time Is Up...',overDefault:'But a hero never stays still.',retry:'↻ Try Again',
+vicComplete:'Level Complete',vicFinalSub:'Time flows forward again ⏰',vicTitle:'Great job, Param! 🎉',vicFinalTitle:'You may be late. Never stand still. ☕',
+next:'▶ Next Level',nextFinal:'↻ Play Again (Level 1)',replay:'↻ Replay',score:'Score',tea:'Tea',memory:'Memories',time:'Time',fell:'Falls',times:'times',
+level:'Level',splashSub:'⏰ THE TIME THIEF · YOUR OWN FEAR ⏰',bossName:'⏰ SOMOY CHOR ⏰',
+checkpointBack:'🚩 Back at checkpoint! Never stand still!',gravWarn:'⚠️ Gravity will flip... careful!',gravFlip:'🙃 Gravity REVERSED! Stand on the ceiling!',gravNormal:'🙂 Gravity is normal again!',
+checkpoint:'🚩 Checkpoint! You will restart from here.',teaHeal:'☕ Tea restored your heart! ♥',teaGot:'☕ Tea collected! ',memGot:'💛 Memory returned! ',
+shadowDown:'👤 Shadow-fear defeated! +150',teaAgain:'☕ More tea has arrived!',needTea:'☕ First collect {n} cups of tea! ',needMem:'💛 First bring back all memories! ',
+caught:'⏰ Somoy Chor caught you!',reverse:'🙃 Somoy Chor reversed your controls! Left = Right!',spawn:'👤 Somoy Chor sent a shadow-fear!',teleport:'⏰ Somoy Chor teleported!',
+phase:'🔥 Somoy Chor is angrier! Phase {n}!',overBoss:'Somoy Chor says: "See? You were late." But the tea is still hot...',
+controlReverse:'🙃 CONTROLS REVERSED! ',gravCanvas:'⚠️ GRAVITY WILL FLIP ⚠️',childTea:'☕ Tea time!',childMem:'💛 Bring my memories...',portal:'⏰ PORTAL',villainLabel:'⏰ SOMOY CHOR',
+howKeys:'🏃 <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> — Run<br>🦘 <kbd>↑</kbd> / <kbd>W</kbd> / <kbd>Space</kbd> — Jump, press again for <b>Double Jump</b><br>⚡ <kbd>J</kbd> / <kbd>X</kbd> — Time-Blast<br>💨 <kbd>K</kbd> / <kbd>Shift</kbd> — Dash<br>📱 On phone, use the on-screen buttons<br>☕ Collect tea, 👤 defeat shadow-fears by blasting or stomping<br>🚩 Reach a checkpoint to restart from there<br>⏸ <kbd>P</kbd> / <kbd>Esc</kbd> — Pause',
+speakers:{P:'PARAM',V:'SOMOY CHOR',C:'LITTLE HERO'},
+levelsMeta:[{t:'Reverse Time',d:'Platforms slide backwards. Collect 5 cups of tea ☕'},{t:'Somoy Chor Chase',d:'Somoy Chor is behind you! Never stop 🏃'},{t:'Clock Tower',d:"Somoy Chor's broken clock. Gravity flips! 🗼"},{t:'Little Hero',d:'Somoy Chor stole the memories. Bring them back 💛'},{t:'Final Boss: Somoy Chor',d:'The last fight against your own fear ⏰'}],
+taunts:['⏰ Somoy Chor: "You will be late, Param..."','⏰ Somoy Chor: "The clock obeys me."','⏰ Somoy Chor: "Not afraid of growing up?"','⏰ Somoy Chor: "Your tea will go cold..."','⏰ Somoy Chor: "Stop. I am time itself."']}};
+function T(k){return (I18N[save.lang]&&I18N[save.lang][k])||I18N.en[k]||k;}
+function levelsMeta(){return I18N[save.lang].levelsMeta;}
+function taunts(){return I18N[save.lang].taunts;}
+/* voice dialogue */
+function stopVoice(){try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}
+function speak(text,speaker){
+  if(!save.voice||save.muted)return;
+  try{
+    if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
+    speechSynthesis.cancel();
+    const clean=String(text).replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,'').trim();
+    if(!clean)return;
+    const u=new SpeechSynthesisUtterance(clean);
+    u.lang=save.lang==='bn'?'bn-IN':(save.lang==='hi'?'hi-IN':'en-US');
+    u.rate=.96;u.pitch=speaker==='V'?.55:(speaker==='C'?1.45:1);
+    const vs=speechSynthesis.getVoices();
+    const v=vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith(u.lang.slice(0,2)));
+    if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function applyLang(){
+  document.documentElement.lang=save.lang;
+  $('menuSub').textContent=T('sub');$('menuStory').innerHTML=T('story');$('menuCredit').innerHTML=T('credit');
+  $('playBtn').textContent=T('play');$('levelsBtn').textContent=T('levels');$('howBtn').textContent=T('how');
+  $('howTitle').textContent=T('howTitle');$('howKeys').innerHTML=T('howKeys');$('levelsTitle').textContent=T('levelsTitle');
+  $('dhint').textContent=T('tapHint');$('rotateHint').textContent=T('rotate');
+  $('pauseTitle').textContent=T('pause');$('pauseStory').textContent=T('pauseStory');
+  $('resumeBtn').textContent=T('resume');$('restartBtn').textContent=T('restart');$('quitBtn').textContent=T('quit');
+  $('overTitle').textContent=T('overTitle');$('retryBtn').textContent=T('retry');
+  $('overMenuBtn').textContent=T('quit');$('vicMenuBtn').textContent=T('quit');$('replayBtn').textContent=T('replay');
+  $('splashSub').textContent=T('splashSub');
+  document.querySelector('.bossbar .name, #bossbar .name').textContent=T('bossName');
+  document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=T(el.dataset.i18n));
+  document.querySelectorAll('[data-langbar]').forEach(bar=>{
+    bar.innerHTML='';
+    [['bn','বাংলা'],['hi','हिन्दी'],['en','English']].forEach(([code,label])=>{
+      const b=document.createElement('button');b.className='langbtn'+(save.lang===code?' on':'');
+      b.textContent=label;b.onclick=()=>setLang(code);bar.appendChild(b);});});
+  if(typeof refreshToggles==='function')refreshToggles();
+  if(typeof renderLevels==='function'&&state==='levels')renderLevels();
+  if(typeof updateHud==='function'&&player)updateHud();
+}
+function setLang(code){save.lang=code;persist();stopVoice();applyLang();
+  if(state==='cutscene')renderLine();}
+function toggleVoice(){save.voice=!save.voice;persist();if(!save.voice)stopVoice();refreshToggles();
+  if(save.voice)speak(T('voiceOn'),'P');}
+function goFullscreen(){try{const el=document.documentElement;
+  if(document.fullscreenElement)document.exitFullscreen();
+  else if(el.requestFullscreen)el.requestFullscreen();
+  else toast(T('rotate'),2200);}catch(e){toast(T('rotate'),2200);}
+  setTimeout(fit,350);}
+
 save.unlocked=save.unlocked||1;save.stars=save.stars||{};save.muted=!!save.muted;
 function persist(){try{localStorage.setItem('paramUltoSomoy',JSON.stringify(save))}catch(e){}}
 /* ---------- audio ---------- */
@@ -217,39 +357,50 @@ function ambient(on){
   },500);
 }
 /* ---------- story ---------- */
-const LEVELS_META=[
- {t:'Ulto Somoy',d:'Platform ulto sore. 5 cup cha collect koro ☕'},
- {t:'Somoy Chor Chase',d:'Pichone Somoy Chor! Theme thaka jabe na 🏃'},
- {t:'Clock Tower',d:'Somoy Chor-er bhanga ghori. Gravity ultiye jay! 🗼'},
- {t:'Chhoto Hero',d:'Somoy Chor smriti churi koreche. Firiye ano 💛'},
- {t:'Final Boss: Somoy Chor',d:'Nijer bhoy-er sathe sesh lorai ⏰'}];
-const CUTSCENES={
-1:[['PARAM','Sokal 7ta. Cha gorom. Sob thikthak chilo...'],
-   ['PARAM','Wait... cha thanda theke abar gorom hocche?! Steam ulto dike dhukche cup-e!'],
-   ['PARAM','Manush pichon dike hatchhe... ghori ulto ghurchhe... Somoy ulto dike cholche!'],
-   ['PARAM','5 cup cha collect kori. Cha-i ekmatro jinis ja ekhono amar kotha shone.']],
-2:[['SOMOY CHOR','Ebar somoy churi korini, Param... ultiye diyechi.'],
-   ['PARAM','Keno?!'],
-   ['SOMOY CHOR','Jate tumi kokhono boro-i na hao. Jate deri kokhono na hoy.'],
-   ['PARAM','Theme thakle-i deri hoy! Dourao, Param, dourao!']],
-3:[['PARAM','Clock Tower. Somoy-er kendro. Upre uthte hobe.'],
-   ['PARAM','Ghori-r kata gulo platform... ar gravity majhe majhe ultiye jay. Sabdhan!'],
-   ['SOMOY CHOR','Upre uthle sotti-ta dekhte pabe. Bhoy pabe na to?'],
-   ['PARAM','Bhoy peleo egobo.']],
-4:[['PARAM','Ei gali... eta to amar chhoto belar para. 10 bochor age...'],
-   ['CHHOTO HERO','Tumi ke? Amar moto dekhte!'],
-   ['PARAM','Ami... tumi-i. Boro hoye. Tomar smriti gulo chhaya-bhoy gulo churi koreche.'],
-   ['PARAM','5-ta smriti firiye ani, tarpor ek sathe cha khabo. Promise.']],
-5:[['SOMOY CHOR','Seshe ele, Param. Ami ke, jano?'],
-   ['PARAM','Tumi amar bhoy. Boro hoye jawa-r bhoy. Deri kore fela-r bhoy.'],
-   ['SOMOY CHOR','Tahole amake harate parbe na. Ami tomar-i ongsho!'],
-   ['PARAM','Harabo na. Cha khawabo. Kintu age... lorai! ⚡']],
-end:[['PARAM','Ne, cha kha. Gorom cha.'],
-   ['SOMOY CHOR','...Onek din por keu amake cha dilo.'],
-   ['CHHOTO HERO','Boro hole ki hobo ami?'],
-   ['PARAM','Onek deri kore felbi... kintu theme thakbi na.'],
-   ['PARAM','Ghori abar samne cholche. Sokal 7ta. Abar.'],
-   ['PARAM','Deri hote pare. Theme thaka jabe na. ⏰☕']]};
+const CUTSCENES_BN={
+1:[['P','Sokal 7ta. Cha gorom. Sob thikthak chilo...'],
+   ['P','Cha... abar gorom hocche?! Steam ulto dike dhukche cup-e!'],
+   ['P','Manush pichon dike hatchhe... ghori ulto ghurchhe... Somoy ulto dike cholche!'],
+   ['P','5 cup cha collect kori. Cha-i ekmatro jinis ja ekhono amar kotha shone.']],
+2:[['V','Ebar somoy churi korini... ultiye diyechi.'],
+   ['P','Keno?!'],
+   ['V','Jate tumi kokhono boro-i na hao. Jate deri kokhono na hoy.'],
+   ['P','Theme thakle-i deri hoy! Dourao, Param, dourao!']],
+3:[['P','Clock Tower. Somoy-er kendro. Upre uthte hobe.'],
+   ['P','Ghori-r kata gulo platform... ar gravity majhe majhe ultiye jay. Sabdhan!'],
+   ['V','Upre uthle sotti-ta dekhte pabe. Bhoy pabe na to?'],
+   ['P','Bhoy peleo egobo.']],
+4:[['P','Ei gali... eta to amar chhoto belar para. 10 bochor age...'],
+   ['C','Tumi ke? Amar moto dekhte!'],
+   ['P','Ami... tumi-i. Boro hoye. Tomar smriti gulo chhaya-bhoy gulo churi koreche.'],
+   ['P','5-ta smriti firiye ani, tarpor ek sathe cha khabo. Promise.']],
+5:[['V','Seshe ele, Param. Ami ke, jano?'],
+   ['P','Tumi amar bhoy. Boro hoye jawa-r bhoy. Deri kore fela-r bhoy.'],
+   ['V','Tahole amake harate parbe na. Ami tomar-i ongsho!'],
+   ['P','Harabo na. Cha khawabo. Kintu age... lorai! ⚡']],
+end:[['P','Ne, cha kha. Gorom cha.'],
+   ['V','...Onek din por keu amake cha dilo.'],
+   ['C','Boro hole ki hobo ami?'],
+   ['P','Onek deri kore felbi... kintu theme thakbi na.'],
+   ['P','Ghori abar samne cholche. Sokal 7ta. Abar.'],
+   ['P','Deri hote pare. Theme thaka jabe na. ⏰☕']]};
+
+const CUTSCENES_HI={
+1:[['P','सुबह ७ बजे। चाय गरम। सब ठीक था...'],['P','चाय... फिर गरम हो रही है?! भाप उल्टी दिशा में कप में जा रही है!'],['P','लोग पीछे चल रहे हैं... घड़ी उल्टी घूम रही है... समय उल्टा चल रहा है!'],['P','५ कप चाय इकट्ठा करता हूँ। चाय ही एक चीज़ है जो अभी मेरी सुनती है।']],
+2:[['V','इस बार समय चुराया नहीं... उलट दिया है।'],['P','क्यों?!'],['V','ताकि तुम कभी बड़े ही न हो। ताकि कभी देर न हो।'],['P','रुकने से ही देर होती है! दौड़ो, पैराम, दौड़ो!']],
+3:[['P','क्लॉक टावर। समय का केंद्र। ऊपर जाना होगा।'],['P','घड़ी की सुइयाँ प्लेटफ़ॉर्म हैं... और गुरुत्वाकर्षण कभी-कभी उलट जाता है। संभलकर!'],['V','ऊपर जाओगे तो सच देखोगे। डरोगे तो नहीं?'],['P','डरूँ भी तो आगे बढ़ूँगा।']],
+4:[['P','यह गली... यह तो मेरे बचपन का मोहल्ला है। १० साल पहले...'],['C','तुम कौन हो? मेरे जैसे दिखते हो!'],['P','मैं... तुम ही हूँ। बड़ा होकर। तुम्हारी यादें छाया-डर चुरा ले गए हैं।'],['P','५ यादें लौटाता हूँ, फिर साथ में चाय पिएँगे। वादा।']],
+5:[['V','आख़िर आ गए, पैराम। जानते हो मैं कौन हूँ?'],['P','तुम मेरा डर हो। बड़े होने का डर। देर कर देने का डर।'],['V','तो मुझे हरा नहीं पाओगे। मैं तुम्हारा ही हिस्सा हूँ!'],['P','हराऊँगा नहीं। चाय पिलाऊँगा। लेकिन पहले... लड़ाई!']],
+end:[['P','लो, चाय पियो। गरम चाय।'],['V','...बहुत दिनों बाद किसी ने मुझे चाय दी।'],['C','बड़ा होकर मैं क्या बनूँगा?'],['P','बहुत देर कर दोगे... लेकिन रुकना मत।'],['P','घड़ी फिर आगे चल रही है। सुबह ७ बजे। फिर से।'],['P','देर हो सकती है। रुकना नहीं है।']]};
+const CUTSCENES_EN={
+1:[['P','7 in the morning. Hot tea. Everything was fine...'],['P','The tea... is getting hot again?! The steam is flowing back into the cup!'],['P','People walk backwards... the clock spins in reverse... Time is running backwards!'],['P','I will collect 5 cups of tea. Tea is the only thing that still listens to me.']],
+2:[['V','This time I did not steal time... I reversed it.'],['P','Why?!'],['V','So you never grow up. So you are never late.'],['P','Standing still is what makes you late! Run, Param, run!']],
+3:[['P','The Clock Tower. The centre of time. I must climb.'],['P','The clock hands are platforms... and gravity flips sometimes. Careful!'],['V','Climb up and you will see the truth. Afraid?'],['P','Even afraid, I move forward.']],
+4:[['P','This lane... this is my childhood neighbourhood. 10 years ago...'],['C','Who are you? You look like me!'],['P','I am... you. Grown up. The shadow-fears stole your memories.'],['P','I will bring back 5 memories, then we drink tea together. Promise.']],
+5:[['V','You came at last, Param. Do you know who I am?'],['P','You are my fear. Fear of growing up. Fear of being late.'],['V','Then you cannot defeat me. I am part of you!'],['P','I will not defeat you. I will give you tea. But first... we fight!']],
+end:[['P','Here, drink tea. Hot tea.'],['V','...No one gave me tea in a long time.'],['C','What will I become when I grow up?'],['P','You will be very late... but you will never stand still.'],['P','The clock moves forward again. 7 in the morning. Again.'],['P','You may be late. Never stand still.']]};
+function cutsceneFor(n){return (save.lang==='hi'?CUTSCENES_HI:(save.lang==='en'?CUTSCENES_EN:CUTSCENES_BN))[n];}
+
 /* ---------- level builders ---------- */
 function P(x,y,w,o){return Object.assign({x,y,w,h:22,type:'plat'},o||{});}
 function G(x,w){return{x,y:470,w,h:90,type:'ground'};}
@@ -325,25 +476,26 @@ function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.re
   const playing=(state==='play'||state==='pause');
   $('hud').classList.toggle('on',playing||state==='cutscene');
   $('touch').classList.toggle('on',state==='play'&&('ontouchstart'in window||navigator.maxTouchPoints>0));
-  $('bossbar').classList.toggle('on',state==='play'&&!!(level&&level.boss&&!level.boss.dead));}
+  $('bossbar').classList.toggle('on',state==='play'&&!!(level&&level.boss&&!level.boss.dead));
+  $('rotateHint').classList.toggle('playing',state==='play');}
 function toast(msg,ms){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',ms||2600);}
 function fmtTime(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');}
 function updateHud(){
   $('hearts').textContent='♥'.repeat(Math.max(0,player?player.hp:5))+'♡'.repeat(Math.max(0,5-(player?player.hp:5)));
   let need=level?(level.needMem?('💛 '+memGot+'/'+level.needMem+'  ☕ '+teaGot):('☕ '+teaGot+(level.needTea?'/'+level.needTea:''))):'☕ 0';
   $('teaHud').textContent=need;
-  $('lvlHud').textContent='Level '+curLevel+' · '+LEVELS_META[curLevel-1].t;
+  $('lvlHud').textContent=T('level')+' '+curLevel+' · '+levelsMeta()[curLevel-1].t;
   $('scoreHud').textContent='⭐ '+score;$('timeHud').textContent='⏱ '+fmtTime(levelTime);
   if(level&&level.boss)$('bossfill').style.width=Math.max(0,level.boss.hp/level.boss.maxHp*100)+'%';
 }
 /* ---------- cutscenes ---------- */
 let cutLines=[],cutIdx=0,cutDone=null;
 function playCutscene(lines,done){cutLines=lines;cutIdx=0;cutDone=done;state='cutscene';show('cutscene');renderLine();}
-function renderLine(){const[s,t]=cutLines[cutIdx];const sp=$('speaker');sp.textContent=s;
-  sp.className=s==='SOMOY CHOR'?'red':(s==='CHHOTO HERO'?'gold':'');$('dtext').textContent=t;
-  const pt=$('portrait');pt.src=s==='SOMOY CHOR'?IMG.villain.src:IMG.hero.src;
-  pt.className=s==='SOMOY CHOR'?'red':(s==='CHHOTO HERO'?'gold':'');}
-function advanceCut(){audio();tone(700,.06,'sine',.05);cutIdx++;
+function renderLine(){const[s,t]=cutLines[cutIdx];const sp=$('speaker');sp.textContent=T('speakers')[s]||s;
+  sp.className=s==='V'?'red':(s==='C'?'gold':'');$('dtext').textContent=t;
+  const pt=$('portrait');pt.src=s==='V'?IMG.villain.src:IMG.hero.src;
+  pt.className=s==='V'?'red':(s==='C'?'gold':'');speak(t,s);}
+function advanceCut(){stopVoice();audio();tone(700,.06,'sine',.05);cutIdx++;
   if(cutIdx>=cutLines.length){const d=cutDone;cutDone=null;if(d)d();}
   else renderLine();}
 $('dialogue').addEventListener('pointerdown',e=>{e.preventDefault();if(state==='cutscene')advanceCut();});
@@ -354,13 +506,12 @@ function startLevel(n,withCutscene){
   score=0;levelTime=0;deaths=0;teaGot=0;memGot=0;gravDir=1;gravTimer=0;gravWarn=0;reverseTimer=0;shake=0;
   level.plats.forEach(p=>{p.ox=p.x;p.oy=p.y;p.dx=0;p.dy=0;});
   ambient(true);
-  if(withCutscene&&CUTSCENES[n]){updateHud();playCutscene(CUTSCENES[n],beginPlay);}
+  if(withCutscene&&cutsceneFor(n)){updateHud();playCutscene(cutsceneFor(n),beginPlay);}
   else beginPlay();
 }
-const TAUNTS=['⏰ Somoy Chor: "Deri kore felbe, Param..."','⏰ Somoy Chor: "Ghori amar kotha shone."','⏰ Somoy Chor: "Boro hote bhoy lage na?"','⏰ Somoy Chor: "Cha thanda hoye jabe..."','⏰ Somoy Chor: "Theme jao. Ami-i somoy."'];
 let tauntIdx=0;
-function beginPlay(){state='play';show(null);updateHud();
-  toast('Level '+curLevel+': '+LEVELS_META[curLevel-1].t+' — '+LEVELS_META[curLevel-1].d,3200);
+function beginPlay(){stopVoice();state='play';show(null);updateHud();
+  toast(T('level')+' '+curLevel+': '+levelsMeta()[curLevel-1].t+' — '+levelsMeta()[curLevel-1].d,3200);
   if(curLevel===5){const bs=$('bossSplash');bs.classList.add('on');SFX.boss();buzz([80,50,140]);
     setTimeout(()=>bs.classList.remove('on'),2400);}}
 function levelComplete(){
@@ -372,21 +523,21 @@ function levelComplete(){
   if(curLevel<5)save.unlocked=Math.max(save.unlocked,curLevel+1);
   persist();
   $('vicVillain').style.display=curLevel===5?'':'none';
-  $('vicSub').textContent=curLevel===5?'Somoy Abar Samne Cholche ⏰':'Level '+curLevel+' Complete';
-  $('vicTitle').textContent=curLevel===5?'Deri Hote Pare. Theme Thaka Jabe Na. ☕':'Darun, Param! 🎉';
+  $('vicSub').textContent=curLevel===5?T('vicFinalSub'):T('level')+' '+curLevel+' · '+T('vicComplete');
+  $('vicTitle').textContent=curLevel===5?T('vicFinalTitle'):T('vicTitle');
   $('vicStars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
-  $('vicScore').innerHTML='⭐ Score: '+score+'<br>☕ Cha: '+teaGot+(memGot?' &nbsp; 💛 Smriti: '+memGot:'')+'<br>⏱ Somoy: '+fmtTime(levelTime)+' &nbsp; 💀 Porecho: '+deaths+' bar';
-  $('nextBtn').textContent=curLevel===5?'↻ Abar Khelo (Level 1)':'▶ Porer Level';
+  $('vicScore').innerHTML='⭐ '+T('score')+': '+score+'<br>☕ '+T('tea')+': '+teaGot+(memGot?' &nbsp; 💛 '+T('memory')+': '+memGot:'')+'<br>⏱ '+T('time')+': '+fmtTime(levelTime)+' &nbsp; 💀 '+T('fell')+': '+deaths+' '+T('times');
+  $('nextBtn').textContent=curLevel===5?T('nextFinal'):T('next');
   show('victory');burst(player.x+17,player.y,40,'#ffd166');
 }
 function gameOver(msg){state='over';SFX.lose();VIB.over();ambient(false);
-  $('overText').textContent=msg||'Kintu hero kokhono theme thake na.';show('over');}
+  $('overText').textContent=msg||T('overDefault');show('over');}
 function respawn(hurt){
   deaths++;
-  if(player.hp<=0){gameOver('Somoy Chor bolche: "Dekhle? Deri kore felle." Kintu cha ekhono gorom...');return;}
+  if(player.hp<=0){gameOver(T('overBoss'));return;}
   player.x=spawnPoint.x;player.y=spawnPoint.y;player.vx=0;player.vy=0;player.invuln=110;gravDir=1;
   cam.x=clamp(player.x-W/2,0,Math.max(0,level.width-W));
-  toast('🚩 Checkpoint theke abar! Theme thaka jabe na!',2000);
+  toast(T('checkpointBack'),2000);
 }
 function hurtPlayer(dmg,fromX){
   if(player.invuln>0||player.dashT>0)return;
@@ -425,7 +576,7 @@ function update(){
   particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(!p.rain)p.vy+=.12;});
   if(state!=='play')return;
   levelTime+=1/60;
-  if(frame%1500===900&&curLevel!==5)toast(TAUNTS[tauntIdx++%TAUNTS.length],2800);
+  if(frame%1500===900&&curLevel!==5)toast(taunts()[tauntIdx++%taunts().length],2800);
   const p=player;
   /* moving platforms */
   level.plats.forEach(pl=>{pl.dx=0;pl.dy=0;
@@ -435,9 +586,9 @@ function update(){
   if(p.standPlat){p.x+=p.standPlat.dx;p.y+=p.standPlat.dy;}
   /* gravity flip level */
   if(level.gravFlip){gravTimer++;
-    if(gravTimer===60*8-110){gravWarn=110;toast('⚠️ Gravity ultiye jabe... sabdhan!',1800);tone(440,.3,'square',.08,220);}
+    if(gravTimer===60*8-110){gravWarn=110;toast(T('gravWarn'),1800);tone(440,.3,'square',.08,220);}
     if(gravTimer>=60*8){gravTimer=0;gravDir*=-1;gravWarn=0;p.jumps=0;shake=6;SFX.dash();buzz(60);
-      toast(gravDir<0?'🙃 Gravity ULTO! Chhad-e daro!':'🙂 Gravity abar soja!',2000);}}
+      toast(gravDir<0?T('gravFlip'):T('gravNormal'),2000);}}
   if(reverseTimer>0)reverseTimer--;
   /* movement */
   let L=keys.left,R=keys.right;
@@ -485,15 +636,15 @@ function update(){
     ctx.moveTo(vx-20,320);ctx.lineTo(vx+8,392);ctx.lineTo(vx-14,462);ctx.stroke();ctx.restore();
     drawHero(vx,478,1,frame*.11,1.55,{dark:true,aim:true});
     ctx.fillStyle='#ff8fa0';ctx.font='800 14px Outfit,sans-serif';ctx.textAlign='center';
-    ctx.fillText('⏰ SOMOY CHOR',vx,286);}
+    ctx.fillText(T('villainLabel'),vx,286);}
   /* checkpoints */
-  level.checks.forEach(c=>{if(!c.on&&overlap(p,c)){c.on=true;spawnPoint={x:c.x,y:400};SFX.check();VIB.check();score+=50;toast('🚩 Checkpoint! Ekhan thekei abar shuru hobe.',2200);burst(c.x+13,c.y+20,18,'#7CFFB2');}});
+  level.checks.forEach(c=>{if(!c.on&&overlap(p,c)){c.on=true;spawnPoint={x:c.x,y:400};SFX.check();VIB.check();score+=50;toast(T('checkpoint'),2200);burst(c.x+13,c.y+20,18,'#7CFFB2');}});
   /* collectibles */
   level.teas.forEach(t=>{if(!t.got&&overlap(p,t)){t.got=true;teaGot++;score+=100;SFX.tea();VIB.collect();
-    if(p.hp<p.maxHp&&teaGot%2===0){p.hp++;toast('☕ Cha kheye pran firlo! ♥',1600);}else toast('☕ Cha collect! '+teaGot+(level.needTea?'/'+level.needTea:''),1400);
+    if(p.hp<p.maxHp&&teaGot%2===0){p.hp++;toast(T('teaHeal'),1600);}else toast(T('teaGot')+teaGot+(level.needTea?'/'+level.needTea:''),1400);
     burst(t.x+15,t.y+15,14,'#ffb35c');updateHud();}});
   level.memories.forEach(m=>{if(!m.got&&overlap(p,m)){m.got=true;memGot++;score+=200;SFX.memory();VIB.memory();
-    toast('💛 Smriti firlo! '+memGot+'/'+level.needMem,1800);burst(m.x+15,m.y+15,20,'#ffd166');updateHud();}});
+    toast(T('memGot')+memGot+'/'+level.needMem,1800);burst(m.x+15,m.y+15,20,'#ffd166');updateHud();}});
   /* bullets */
   bullets=bullets.filter(b=>--b.life>0&&b.x>cam.x-80&&b.x<cam.x+W+80);
   bullets.forEach(b=>b.x+=b.vx);
@@ -503,7 +654,7 @@ function update(){
   level.enemies.forEach(e=>{if(e.dead)return;e.t++;
     e.x+=e.vx;if(Math.abs(e.x-e.home)>e.range)e.vx*=-1;
     bullets.forEach(b=>{if(b.life>0&&overlap(b,e)){b.life=0;e.hp--;burst(e.x+19,e.y+20,10,'#b18cff');
-      if(e.hp<=0){e.dead=true;score+=150;SFX.stomp();buzz(40);burst(e.x+19,e.y+20,26,'#8a5cff');toast('👤 Chhaya-bhoy harlo! +150',1300);}}});
+      if(e.hp<=0){e.dead=true;score+=150;SFX.stomp();buzz(40);burst(e.x+19,e.y+20,26,'#8a5cff');toast(T('shadowDown'),1300);}}});
     if(!e.dead&&overlap(p,e)){
       const stomping=(gravDir>0&&p.vy>2&&p.y+p.h-e.y<26)||(gravDir<0&&p.vy<-2&&e.y+e.h-p.y<26);
       if(stomping){e.dead=true;score+=150;p.vy=-10.5*gravDir;p.jumps=1;SFX.stomp();buzz(40);burst(e.x+19,e.y+20,26,'#8a5cff');}
@@ -512,15 +663,15 @@ function update(){
   if(level.boss&&!level.boss.dead)updateBoss();
   /* tea respawn in boss arena */
   if(curLevel===5){teaRespawn++;if(teaRespawn>60*14){teaRespawn=0;
-    const t=level.teas.find(t=>t.got);if(t){t.got=false;toast('☕ Abar cha esheche!',1500);}}}
+    const t=level.teas.find(t=>t.got);if(t){t.got=false;toast(T('teaAgain'),1500);}}}
   /* goal */
   if(level.goal&&overlap(p,level.goal)){
-    if(level.needTea&&teaGot<level.needTea)toast('☕ Age '+level.needTea+' cup cha collect koro! ('+teaGot+'/'+level.needTea+')',1600);
-    else if(level.needMem&&memGot<level.needMem)toast('💛 Age sob smriti firiye ano! ('+memGot+'/'+level.needMem+')',1600);
+    if(level.needTea&&teaGot<level.needTea)toast(T('needTea').replace('{n}',level.needTea)+'('+teaGot+'/'+level.needTea+')',1600);
+    else if(level.needMem&&memGot<level.needMem)toast(T('needMem')+'('+memGot+'/'+level.needMem+')',1600);
     else{levelComplete();return;}}
   /* camera */
   if(level.autoScroll){cam.x+=level.autoScroll;
-    if(p.x<cam.x-10){p.hp--;updateHud();toast('⏰ Somoy Chor dhore feleche!',1800);respawn(true);cam.x=clamp(spawnPoint.x-200,0,level.width-W);return;}
+    if(p.x<cam.x-10){p.hp--;updateHud();toast(T('caught'),1800);respawn(true);cam.x=clamp(spawnPoint.x-200,0,level.width-W);return;}
     cam.x=clamp(cam.x,0,Math.max(0,level.width-W));
     if(p.x>cam.x+W-p.w)p.x=cam.x+W-p.w;}
   else cam.x+=(clamp(p.x-W/2+40,0,Math.max(0,level.width-W))-cam.x)*.12;
@@ -541,20 +692,20 @@ function updateBoss(){
   if(b.t%atkRate===0){SFX.boss();
     const n=b.phase;for(let i=0;i<n;i++){const a=Math.atan2((p.y+24)-(b.y+50),(p.x+17)-(b.x+32))+(i-(n-1)/2)*.22;
       ebullets.push({x:b.x+32,y:b.y+50,w:18,h:18,vx:Math.cos(a)*4.4,vy:Math.sin(a)*4.4,life:240,clock:true});}}
-  if(b.phase>=2&&b.t%420===0){reverseTimer=60*4;toast('🙃 Somoy Chor control ultiye diyeche! Left = Right!',2600);SFX.boss();buzz([70,40,70]);}
+  if(b.phase>=2&&b.t%420===0){reverseTimer=60*4;toast(T('reverse'),2600);SFX.boss();buzz([70,40,70]);}
   if(b.phase>=2&&b.t%540===0&&level.enemies.filter(e=>!e.dead).length<3){
     level.enemies.push({x:b.x,y:426,w:38,h:44,vx:1.4,home:b.x,range:260,hp:2,dead:false,t:0});
-    toast('👤 Somoy Chor chhaya-bhoy pathiyeche!',2000);}
+    toast(T('spawn'),2000);}
   if(b.phase===3&&b.t%300===0){b.x=clamp(p.x+(Math.random()<.5?-320:320),60,level.width-140);
-    burst(b.x+32,b.y+55,24,'#ff5d73');toast('⏰ Somoy Chor teleport korlo!',1500);}
+    burst(b.x+32,b.y+55,24,'#ff5d73');toast(T('teleport'),1500);}
   /* player hits boss */
   bullets.forEach(bl=>{if(bl.life>0&&overlap(bl,b)){bl.life=0;
     if(b.invuln<=0){b.hp--;b.invuln=8;score+=50;shake=5;VIB.bossHit();burst(bl.x,bl.y,12,'#ffd166');
-      if(b.hp===Math.floor(b.maxHp*.66)||b.hp===Math.floor(b.maxHp*.33)){toast('🔥 Somoy Chor aro rege geche! Phase '+(b.phase+1)+'!',2400);SFX.boss();VIB.bossHurt();shake=12;}
+      if(b.hp===Math.floor(b.maxHp*.66)||b.hp===Math.floor(b.maxHp*.33)){toast(T('phase').replace('{n}',b.phase+1),2400);SFX.boss();VIB.bossHurt();shake=12;}
       updateHud();
       if(b.hp<=0){b.dead=true;score+=1000;shake=18;burst(b.x+32,b.y+55,80,'#ffd166');burst(b.x+32,b.y+55,50,'#ff5d73');
         $('bossbar').classList.remove('on');
-        setTimeout(()=>{if(state==='play')playCutscene(CUTSCENES.end,levelComplete);},900);}}}});
+        setTimeout(()=>{if(state==='play')playCutscene(cutsceneFor('end'),levelComplete);},900);}}}});
   if(!b.dead&&overlap(p,b))hurtPlayer(1,b.x+32);
 }
 /* ---------- drawing ---------- */
@@ -754,7 +905,7 @@ function drawWorld(){
       ctx.fillStyle='rgba(255,209,102,.25)';ctx.beginPath();ctx.arc(x+16,c.y+26,42+Math.sin(frame*.08)*5,0,6.29);ctx.fill();ctx.restore();}
     drawHero(x+16,c.y+54,ready?-1:1,0,.82,{});
     ctx.fillStyle='#ffe9b0';ctx.font='800 14px Outfit,sans-serif';ctx.textAlign='center';
-    ctx.fillText(ready?'☕ Cha khabo!':'💛 Smriti ano...',x+16,c.y-12);}
+    ctx.fillText(ready?T('childTea'):T('childMem'),x+16,c.y-12);}
   /* portal goal */
   if(level.goal&&curLevel!==4){const gl=level.goal,x=gl.x-cam.x;
     if(x>-120&&x<W+120){ctx.save();ctx.translate(x+28,gl.y+50);
@@ -764,7 +915,7 @@ function drawWorld(){
       ctx.fillStyle='rgba(190,240,255,.28)';ctx.beginPath();ctx.ellipse(0,0,20,42,0,0,6.29);ctx.fill();
       ctx.restore();
       ctx.fillStyle='#cfefff';ctx.font='800 14px Outfit,sans-serif';ctx.textAlign='center';
-      ctx.fillText('⏰ PORTAL',x+28,gl.y-10);}}
+      ctx.fillText(T('portal'),x+28,gl.y-10);}}
   /* boss */
   if(level.boss&&!level.boss.dead){const b=level.boss;
     ctx.save();ctx.shadowColor='#ff4160';ctx.shadowBlur=34;
@@ -783,9 +934,9 @@ function drawWorld(){
     if(!blink)drawHero(player.x-cam.x+17,gravDir<0?player.y:player.y+52,player.face,player.ground?player.runT:0,1,
       {air:!player.ground,flip:gravDir<0,aim:player.atkCd>14});
     if(reverseTimer>0){ctx.fillStyle='#ff8fa0';ctx.font='800 15px Outfit,sans-serif';ctx.textAlign='center';
-      ctx.fillText('🙃 CONTROL ULTO! '+Math.ceil(reverseTimer/60),W/2,96);}
+      ctx.fillText(T('controlReverse')+Math.ceil(reverseTimer/60),W/2,96);}
     if(gravWarn>0){ctx.fillStyle='#ffd166';ctx.font='800 19px Outfit,sans-serif';ctx.textAlign='center';
-      ctx.fillText('⚠️ GRAVITY ULTIYE JABE ⚠️',W/2,96);}
+      ctx.fillText(T('gravCanvas'),W/2,96);}
   }
   particles.forEach(drawParticle);
   ctx.restore();
@@ -795,22 +946,26 @@ function drawParticle(p){ctx.save();ctx.globalAlpha=clamp(p.life/40,0,1);
 function loop(){update();drawWorld();requestAnimationFrame(loop);}
 /* ---------- UI wiring ---------- */
 function refreshToggles(){
-  const snd=save.muted?'🔇 Sound Off':'🔊 Sound On';
-  $('menuMute').textContent=snd;$('muteBtn').textContent=save.muted?'🔇':'🔊';
-  const vib=save.vibrate?'📳 Vibration On':'📴 Vibration Off';
+  $('menuMute').textContent=save.muted?T('soundOff'):T('soundOn');
+  $('muteBtn').textContent=save.muted?'🔇':'🔊';
+  const vib=save.vibrate?T('vibOn'):T('vibOff');
   if($('menuVib'))$('menuVib').textContent=vib;
   if($('pauseVib'))$('pauseVib').textContent=vib;
+  const voi=save.voice?T('voiceOn'):T('voiceOff');
+  if($('menuVoice'))$('menuVoice').textContent=voi;
+  if($('pauseVoice'))$('pauseVoice').textContent=voi;
+  ['menuFs','pauseFs'].forEach(id=>{if($(id))$(id).textContent=T('fullscreen');});
 }
-function toggleMute(){save.muted=!save.muted;persist();refreshToggles();
+function toggleMute(){save.muted=!save.muted;if(save.muted)stopVoice();persist();refreshToggles();
   if(save.muted)ambient(false);else{audio();ambient(state==='play');tone(880,.12,'sine',.1);}}
 function toggleVib(){save.vibrate=!save.vibrate;persist();refreshToggles();if(save.vibrate)buzz([40,40,80]);}
 function togglePause(){
   if(state==='play'){state='pause';show('pause');ambient(false);}
   else if(state==='pause'){state='play';show(null);ambient(true);}}
-function goMenu(){state='menu';level=null;player=null;cam.x=0;ambient(false);show('menu');refreshToggles();}
+function goMenu(){stopVoice();state='menu';level=null;player=null;cam.x=0;ambient(false);show('menu');refreshToggles();}
 function renderLevels(){
   const g=$('lvlGrid');g.innerHTML='';
-  LEVELS_META.forEach((m,i)=>{const n=i+1,locked=n>save.unlocked;
+  levelsMeta().forEach((m,i)=>{const n=i+1,locked=n>save.unlocked;
     const d=document.createElement('div');d.className='lvl'+(locked?' locked':'');
     const st=save.stars[n]||0;
     d.innerHTML='<div class="n">'+(locked?'🔒':n)+'</div><div class="t">'+m.t+'</div><div class="d">'+m.d+'</div><div class="stars">'+'★'.repeat(st)+'☆'.repeat(3-st)+'</div>';
@@ -824,6 +979,8 @@ document.querySelectorAll('[data-back]').forEach(b=>b.onclick=goMenu);
 $('menuMute').onclick=toggleMute;$('muteBtn').onclick=toggleMute;
 if($('menuVib'))$('menuVib').onclick=toggleVib;
 if($('pauseVib'))$('pauseVib').onclick=toggleVib;
+$('menuVoice').onclick=toggleVoice;$('pauseVoice').onclick=toggleVoice;
+$('menuFs').onclick=goFullscreen;$('pauseFs').onclick=goFullscreen;$('fsBtn').onclick=goFullscreen;
 $('pauseBtn').onclick=()=>{if(state==='play')togglePause();};
 $('resumeBtn').onclick=togglePause;
 $('restartBtn').onclick=()=>startLevel(curLevel,false);
@@ -834,7 +991,8 @@ $('replayBtn').onclick=()=>startLevel(curLevel,false);
 $('vicMenuBtn').onclick=goMenu;
 $('nextBtn').onclick=()=>startLevel(curLevel===5?1:curLevel+1,true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause();});
-applyArt();refreshToggles();show('menu');loop();
+applyArt();applyLang();refreshToggles();show('menu');fit();loop();
+try{if(window.speechSynthesis)speechSynthesis.getVoices();}catch(e){}
 </script>
 </body>
 </html>
